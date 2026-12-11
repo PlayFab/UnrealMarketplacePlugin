@@ -182,6 +182,10 @@ public:
     UFUNCTION(BlueprintCallable, Category = "PlayFab | Economy | Inventory Models")
         static FEconomyGetTransactionHistoryResponse decodeGetTransactionHistoryResponseResponse(UPlayFabJsonObject* response);
 
+    /** Decode the GetXsollaPaymentTokenResponse response object*/
+    UFUNCTION(BlueprintCallable, Category = "PlayFab | Economy | Inventory Models")
+        static FEconomyGetXsollaPaymentTokenResponse decodeGetXsollaPaymentTokenResponseResponse(UPlayFabJsonObject* response);
+
     /** Decode the PurchaseInventoryItemsResponse response object*/
     UFUNCTION(BlueprintCallable, Category = "PlayFab | Economy | Inventory Models")
         static FEconomyPurchaseInventoryItemsResponse decodePurchaseInventoryItemsResponseResponse(UPlayFabJsonObject* response);
@@ -213,6 +217,10 @@ public:
     /** Decode the RedeemSteamInventoryItemsResponse response object*/
     UFUNCTION(BlueprintCallable, Category = "PlayFab | Economy | Inventory Models")
         static FEconomyRedeemSteamInventoryItemsResponse decodeRedeemSteamInventoryItemsResponseResponse(UPlayFabJsonObject* response);
+
+    /** Decode the RedeemXsollaInventoryItemsResponse response object*/
+    UFUNCTION(BlueprintCallable, Category = "PlayFab | Economy | Inventory Models")
+        static FEconomyRedeemXsollaInventoryItemsResponse decodeRedeemXsollaInventoryItemsResponseResponse(UPlayFabJsonObject* response);
 
     /** Decode the SubtractInventoryItemsResponse response object*/
     UFUNCTION(BlueprintCallable, Category = "PlayFab | Economy | Inventory Models")

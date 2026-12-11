@@ -1300,6 +1300,46 @@ public:
         TArray<UPlayFabJsonObject*> Transactions;
 };
 
+/** The request to get an Xsolla payment token for an item */
+USTRUCT(BlueprintType)
+struct PLAYFAB_API FEconomyGetXsollaPaymentTokenRequest : public FPlayFabRequestCommon
+{
+    GENERATED_USTRUCT_BODY()
+public:
+    /** The quantity of the item to purchase. (Default=1) */
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PlayFab | Economy | Inventory Models")
+        int32 Amount = 0;
+    /** The optional custom tags associated with the request (e.g. build number, external trace identifiers, etc.). */
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PlayFab | Economy | Inventory Models")
+        UPlayFabJsonObject* CustomTags = nullptr;
+    /** The entity to perform this action on. */
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PlayFab | Economy | Inventory Models")
+        UPlayFabJsonObject* Entity = nullptr;
+    /**
+     * The item to purchase, identified by its AlternateId. The Type is the marketplace alternate id type and the Value is the
+     * Xsolla SKU.
+     */
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PlayFab | Economy | Inventory Models")
+        UPlayFabJsonObject* Item = nullptr;
+    /** The absolute http or https URL Xsolla redirects the player to after payment. */
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PlayFab | Economy | Inventory Models")
+        FString ReturnUrl;
+};
+
+/** The response for getting an Xsolla payment token */
+USTRUCT(BlueprintType)
+struct PLAYFAB_API FEconomyGetXsollaPaymentTokenResponse : public FPlayFabResultCommon
+{
+    GENERATED_USTRUCT_BODY()
+public:
+    /** The Xsolla order ID. Pass it to RedeemXsollaInventoryItems after payment. */
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PlayFab | Economy | Inventory Models")
+        FString OrderId;
+    /** The Xsolla payment token used to open the Xsolla Pay Station. Pass it to RedeemXsollaInventoryItems after payment. */
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PlayFab | Economy | Inventory Models")
+        FString ProviderToken;
+};
+
 /** Purchase a single item or bundle, paying the associated price. */
 USTRUCT(BlueprintType)
 struct PLAYFAB_API FEconomyPurchaseInventoryItemsRequest : public FPlayFabRequestCommon
@@ -1623,6 +1663,46 @@ public:
 
 USTRUCT(BlueprintType)
 struct PLAYFAB_API FEconomyRedeemSteamInventoryItemsResponse : public FPlayFabResultCommon
+{
+    GENERATED_USTRUCT_BODY()
+public:
+    /** The list of failed redemptions from the external marketplace. */
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PlayFab | Economy | Inventory Models")
+        TArray<UPlayFabJsonObject*> Failed;
+    /** The list of successful redemptions from the external marketplace. */
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PlayFab | Economy | Inventory Models")
+        TArray<UPlayFabJsonObject*> Succeeded;
+    /** The Transaction IDs associated with the inventory modifications */
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PlayFab | Economy | Inventory Models")
+        FString TransactionIds;
+};
+
+/** The request for a redeem Xsolla inventory items */
+USTRUCT(BlueprintType)
+struct PLAYFAB_API FEconomyRedeemXsollaInventoryItemsRequest : public FPlayFabRequestCommon
+{
+    GENERATED_USTRUCT_BODY()
+public:
+    /** The id of the entity's collection to perform this action on. (Default="default") */
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PlayFab | Economy | Inventory Models")
+        FString CollectionId;
+    /** The optional custom tags associated with the request (e.g. build number, external trace identifiers, etc.). */
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PlayFab | Economy | Inventory Models")
+        UPlayFabJsonObject* CustomTags = nullptr;
+    /** The entity to perform this action on. */
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PlayFab | Economy | Inventory Models")
+        UPlayFabJsonObject* Entity = nullptr;
+    /** The Xsolla order ID returned by GetXsollaPaymentToken. */
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PlayFab | Economy | Inventory Models")
+        FString OrderId;
+    /** The Xsolla payment token returned by GetXsollaPaymentToken. */
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PlayFab | Economy | Inventory Models")
+        FString XsollaToken;
+};
+
+/** The response for a redeem Xsolla inventory items */
+USTRUCT(BlueprintType)
+struct PLAYFAB_API FEconomyRedeemXsollaInventoryItemsResponse : public FPlayFabResultCommon
 {
     GENERATED_USTRUCT_BODY()
 public:

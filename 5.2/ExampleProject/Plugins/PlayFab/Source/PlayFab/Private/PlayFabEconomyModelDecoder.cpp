@@ -415,6 +415,18 @@ FEconomyGetTransactionHistoryResponse UPlayFabEconomyModelDecoder::decodeGetTran
     return tempStruct;
 }
 
+FEconomyGetXsollaPaymentTokenResponse UPlayFabEconomyModelDecoder::decodeGetXsollaPaymentTokenResponseResponse(UPlayFabJsonObject* response)
+{
+    // Temp ustruct
+    FEconomyGetXsollaPaymentTokenResponse tempStruct;
+    UPlayFabJsonObject* dataObj = !(response->HasField("data")) ? nullptr : response->GetObjectField("data");
+
+    tempStruct.OrderId = !(dataObj->HasField("OrderId")) ? TEXT("") : dataObj->GetStringField("OrderId");
+    tempStruct.ProviderToken = !(dataObj->HasField("ProviderToken")) ? TEXT("") : dataObj->GetStringField("ProviderToken");
+
+    return tempStruct;
+}
+
 FEconomyPurchaseInventoryItemsResponse UPlayFabEconomyModelDecoder::decodePurchaseInventoryItemsResponseResponse(UPlayFabJsonObject* response)
 {
     // Temp ustruct
@@ -510,6 +522,19 @@ FEconomyRedeemSteamInventoryItemsResponse UPlayFabEconomyModelDecoder::decodeRed
 {
     // Temp ustruct
     FEconomyRedeemSteamInventoryItemsResponse tempStruct;
+    UPlayFabJsonObject* dataObj = !(response->HasField("data")) ? nullptr : response->GetObjectField("data");
+
+    tempStruct.Failed = !(dataObj->HasField("Failed")) ? TArray<UPlayFabJsonObject*>() : dataObj->GetObjectArrayField("Failed");
+    tempStruct.Succeeded = !(dataObj->HasField("Succeeded")) ? TArray<UPlayFabJsonObject*>() : dataObj->GetObjectArrayField("Succeeded");
+    tempStruct.TransactionIds = !(dataObj->HasField("TransactionIds")) ? TEXT("") : FString::Join(dataObj->GetStringArrayField("TransactionIds"), TEXT(","));
+
+    return tempStruct;
+}
+
+FEconomyRedeemXsollaInventoryItemsResponse UPlayFabEconomyModelDecoder::decodeRedeemXsollaInventoryItemsResponseResponse(UPlayFabJsonObject* response)
+{
+    // Temp ustruct
+    FEconomyRedeemXsollaInventoryItemsResponse tempStruct;
     UPlayFabJsonObject* dataObj = !(response->HasField("data")) ? nullptr : response->GetObjectField("data");
 
     tempStruct.Failed = !(dataObj->HasField("Failed")) ? TArray<UPlayFabJsonObject*>() : dataObj->GetObjectArrayField("Failed");

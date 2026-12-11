@@ -31,8 +31,8 @@ class UPlayFabJsonObject;
 //////////////////////////////////////////////////////
 
 /**
- * The existence of each user will not be verified. When banning by IP, multiple players may be affected, so use this
- * feature with caution. Returns information about the new bans.
+ * The existence of each user will not be verified. Creating player-bound IP bans is deprecated; use CreateIPBan to create
+ * a title-level IP ban. Returns information about the new bans.
  */
 USTRUCT(BlueprintType)
 struct PLAYFAB_API FAdminBanUsersRequest : public FPlayFabRequestCommon
@@ -596,8 +596,9 @@ public:
 };
 
 /**
- * For each ban, only updates the values that are set. Leave any value to null for no change. If a ban could not be found,
- * the rest are still applied. Returns information about applied updates only.
+ * For each ban, only updates the values that are set. Leave any value null for no change. An IP address can only be
+ * changed on a legacy player ban that already has one; use UpdateIPBan for title-level IP bans. If a ban could not be
+ * found, the rest are still applied. Returns information about applied updates only.
  */
 USTRUCT(BlueprintType)
 struct PLAYFAB_API FAdminUpdateBansRequest : public FPlayFabRequestCommon
@@ -2280,10 +2281,7 @@ public:
         FString Schedule;
 };
 
-/**
- * Task name is unique within a title. Using a task name that's already taken will cause a name conflict error. Too many
- * create-task requests within a short time will cause a create conflict error.
- */
+/** Insights scheduled scaling is no longer available. */
 USTRUCT(BlueprintType)
 struct PLAYFAB_API FAdminCreateInsightsScheduledScalingTaskRequest : public FPlayFabRequestCommon
 {

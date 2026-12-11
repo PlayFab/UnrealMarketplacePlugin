@@ -647,6 +647,7 @@ FString UPlayFabUtilities::getErrorText(int32 code)
     case 1616: returnText = "IPAddressNotFound"; break;
     case 1617: returnText = "PSNNextGenNotConfiguredForTitle"; break;
     case 1618: returnText = "InvalidNintendoIssuer"; break;
+    case 1619: returnText = "NamespaceHasAutomation"; break;
     case 2001: returnText = "MatchmakingEntityInvalid"; break;
     case 2002: returnText = "MatchmakingPlayerAttributesInvalid"; break;
     case 2016: returnText = "MatchmakingQueueNotFound"; break;
@@ -967,6 +968,8 @@ FString UPlayFabUtilities::getErrorText(int32 code)
     case 20333: returnText = "GameSaveAlreadyAutoRolledBack"; break;
     case 20334: returnText = "GameSaveManifestNotEligibleForRestore"; break;
     case 20335: returnText = "GameSaveManifestArchived"; break;
+    case 20336: returnText = "GameSaveFileNotInManifest"; break;
+    case 20337: returnText = "GameSaveMultipleWorkspacesCannotBeDisabled"; break;
     case 21000: returnText = "StateShareForbidden"; break;
     case 21001: returnText = "StateShareTitleNotInFlight"; break;
     case 21002: returnText = "StateShareStateNotFound"; break;

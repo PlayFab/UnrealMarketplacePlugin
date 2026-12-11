@@ -78,8 +78,8 @@ public:
 };
 
 /**
- * The existence of each user will not be verified. When banning by IP, multiple players may be affected, so use this
- * feature with caution. Returns information about the new bans.
+ * The existence of each user will not be verified. Creating player-bound IP bans is deprecated; use the Admin CreateIPBan
+ * API to create a title-level IP ban. Returns information about the new bans.
  */
 USTRUCT(BlueprintType)
 struct PLAYFAB_API FServerBanUsersRequest : public FPlayFabRequestCommon
@@ -1379,8 +1379,9 @@ public:
 };
 
 /**
- * For each ban, only updates the values that are set. Leave any value to null for no change. If a ban could not be found,
- * the rest are still applied. Returns information about applied updates only.
+ * For each ban, only updates the values that are set. Leave any value null for no change. An IP address can only be
+ * changed on a legacy player ban that already has one; use the Admin UpdateIPBan API for title-level IP bans. If a ban
+ * could not be found, the rest are still applied. Returns information about applied updates only.
  */
 USTRUCT(BlueprintType)
 struct PLAYFAB_API FServerUpdateBansRequest : public FPlayFabRequestCommon
@@ -1692,6 +1693,26 @@ public:
     /** Specific Operating System version for the user's device. */
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PlayFab | Server | Authentication Models")
         FString OS;
+};
+
+/** Signs in a player with a Nintendo service account token from a trusted server. */
+USTRUCT(BlueprintType)
+struct PLAYFAB_API FServerLoginWithNintendoServiceAccountRequest : public FPlayFabRequestCommon
+{
+    GENERATED_USTRUCT_BODY()
+public:
+    /** Automatically create a PlayFab account if one is not already linked to this Nintendo service account. */
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PlayFab | Server | Authentication Models")
+        bool CreateAccount = false;
+    /** The optional custom tags associated with the request (e.g. build number, external trace identifiers, etc.). */
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PlayFab | Server | Authentication Models")
+        UPlayFabJsonObject* CustomTags = nullptr;
+    /** The JSON Web token (JWT) returned by Nintendo after login. */
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PlayFab | Server | Authentication Models")
+        FString IdentityToken;
+    /** Flags for player information to include in the login response. */
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PlayFab | Server | Authentication Models")
+        UPlayFabJsonObject* InfoRequestParameters = nullptr;
 };
 
 /**

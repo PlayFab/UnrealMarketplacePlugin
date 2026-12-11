@@ -2361,7 +2361,10 @@ namespace MultiplayerModels
 
     struct PLAYFABCPP_API FCreateMatchmakingTicketRequest : public PlayFab::FPlayFabCppRequestCommon
     {
-        // The User who created this ticket.
+        /**
+         * The player creating this ticket. Must match a player caller, or be an existing title_player_account belonging to a title
+         * caller.
+         */
         FMatchmakingPlayer Creator;
 
         // [optional] The optional custom tags associated with the request (e.g. build number, external trace identifiers, etc.).
@@ -4974,7 +4977,10 @@ namespace MultiplayerModels
     {
         // [optional] The optional custom tags associated with the request (e.g. build number, external trace identifiers, etc.).
         TMap<FString, FString> CustomTags;
-        // The User who wants to join the ticket. Their Id must be listed in PlayFabIdsToMatchWith.
+        /**
+         * The player joining the ticket, whose entity must be listed in MembersToMatchWith. Must match a player caller, or be an
+         * existing title_player_account belonging to a title caller.
+         */
         FMatchmakingPlayer Member;
 
         // The name of the queue to join.

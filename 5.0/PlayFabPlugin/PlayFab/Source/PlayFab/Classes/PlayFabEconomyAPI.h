@@ -533,7 +533,7 @@ public:
      * Transfer a list of inventory items. A maximum list of 50 operations can be performed by a single request. When the
      * response code is 202, one or more operations did not complete within the timeframe of the request. You can identify the
      * pending operations by looking for OperationStatus = 'InProgress'. You can check on the operation status at anytime
-     * within 1 day of the request by passing the TransactionToken to the GetInventoryOperationStatus API.
+     * within 1 day of the request by passing the OperationToken to the GetInventoryOperationStatus API.
      */
     UFUNCTION(BlueprintCallable, Category = "PlayFab | Economy | Inventory ", meta = (BlueprintInternalUseOnly = "true"))
         static UPlayFabEconomyAPI* ExecuteTransferOperations(FEconomyExecuteTransferOperationsRequest request,
@@ -579,7 +579,7 @@ public:
 
     /**
      * Get the status of an inventory operation using an OperationToken. You can check on the operation status at anytime
-     * within 1 day of the request by passing the TransactionToken to the this API.
+     * within 1 day of the request by passing the OperationToken to the this API.
      */
     UFUNCTION(BlueprintCallable, Category = "PlayFab | Economy | Inventory ", meta = (BlueprintInternalUseOnly = "true"))
         static UPlayFabEconomyAPI* GetInventoryOperationStatus(FEconomyGetInventoryOperationStatusRequest request,
@@ -607,6 +607,19 @@ public:
     // Implements FOnPlayFabEconomyRequestCompleted
     UFUNCTION(BlueprintCallable, Category = "PlayFab | Economy | Inventory ", meta = (BlueprintInternalUseOnly = "true"))
         void HelperGetTransactionHistory(FPlayFabBaseModel response, UObject* customData, bool successful);
+
+    // callbacks
+    DECLARE_DYNAMIC_DELEGATE_TwoParams(FDelegateOnSuccessGetXsollaPaymentToken, FEconomyGetXsollaPaymentTokenResponse, result, UObject*, customData);
+
+    /** Get an Xsolla payment token for an item. */
+    UFUNCTION(BlueprintCallable, Category = "PlayFab | Economy | Inventory ", meta = (BlueprintInternalUseOnly = "true"))
+        static UPlayFabEconomyAPI* GetXsollaPaymentToken(FEconomyGetXsollaPaymentTokenRequest request,
+            FDelegateOnSuccessGetXsollaPaymentToken onSuccess,
+            FDelegateOnFailurePlayFabError onFailure, UObject* customData);
+
+    // Implements FOnPlayFabEconomyRequestCompleted
+    UFUNCTION(BlueprintCallable, Category = "PlayFab | Economy | Inventory ", meta = (BlueprintInternalUseOnly = "true"))
+        void HelperGetXsollaPaymentToken(FPlayFabBaseModel response, UObject* customData, bool successful);
 
     // callbacks
     DECLARE_DYNAMIC_DELEGATE_TwoParams(FDelegateOnSuccessPurchaseInventoryItems, FEconomyPurchaseInventoryItemsResponse, result, UObject*, customData);
@@ -716,6 +729,19 @@ public:
         void HelperRedeemSteamInventoryItems(FPlayFabBaseModel response, UObject* customData, bool successful);
 
     // callbacks
+    DECLARE_DYNAMIC_DELEGATE_TwoParams(FDelegateOnSuccessRedeemXsollaInventoryItems, FEconomyRedeemXsollaInventoryItemsResponse, result, UObject*, customData);
+
+    /** Redeem items. */
+    UFUNCTION(BlueprintCallable, Category = "PlayFab | Economy | Inventory ", meta = (BlueprintInternalUseOnly = "true"))
+        static UPlayFabEconomyAPI* RedeemXsollaInventoryItems(FEconomyRedeemXsollaInventoryItemsRequest request,
+            FDelegateOnSuccessRedeemXsollaInventoryItems onSuccess,
+            FDelegateOnFailurePlayFabError onFailure, UObject* customData);
+
+    // Implements FOnPlayFabEconomyRequestCompleted
+    UFUNCTION(BlueprintCallable, Category = "PlayFab | Economy | Inventory ", meta = (BlueprintInternalUseOnly = "true"))
+        void HelperRedeemXsollaInventoryItems(FPlayFabBaseModel response, UObject* customData, bool successful);
+
+    // callbacks
     DECLARE_DYNAMIC_DELEGATE_TwoParams(FDelegateOnSuccessSubtractInventoryItems, FEconomySubtractInventoryItemsResponse, result, UObject*, customData);
 
     /** Subtract inventory items. */
@@ -734,9 +760,8 @@ public:
     /**
      * Transfer inventory items. When transferring across collections, a 202 response indicates that the transfer did not
      * complete within the timeframe of the request. You can identify the pending operations by looking for OperationStatus =
-     * 'InProgress'. You can check on the operation status at anytime within 1 day of the request by passing the
-     * TransactionToken to the GetInventoryOperationStatus API. More information about item transfer scenarios can be found
-     * here:
+     * 'InProgress'. You can check on the operation status at anytime within 1 day of the request by passing the OperationToken
+     * to the GetInventoryOperationStatus API. More information about item transfer scenarios can be found here:
      * https://learn.microsoft.com/en-us/gaming/playfab/features/economy-v2/inventory/?tabs=inventory-game-manager#transfer-inventory-items
      */
     UFUNCTION(BlueprintCallable, Category = "PlayFab | Economy | Inventory ", meta = (BlueprintInternalUseOnly = "true"))
@@ -818,6 +843,7 @@ public:
     FDelegateOnSuccessGetInventoryItems OnSuccessGetInventoryItems;
     FDelegateOnSuccessGetInventoryOperationStatus OnSuccessGetInventoryOperationStatus;
     FDelegateOnSuccessGetTransactionHistory OnSuccessGetTransactionHistory;
+    FDelegateOnSuccessGetXsollaPaymentToken OnSuccessGetXsollaPaymentToken;
     FDelegateOnSuccessPurchaseInventoryItems OnSuccessPurchaseInventoryItems;
     FDelegateOnSuccessRedeemAppleAppStoreInventoryItems OnSuccessRedeemAppleAppStoreInventoryItems;
     FDelegateOnSuccessRedeemAppleAppStoreWithJwsInventoryItems OnSuccessRedeemAppleAppStoreWithJwsInventoryItems;
@@ -826,6 +852,7 @@ public:
     FDelegateOnSuccessRedeemNintendoEShopInventoryItems OnSuccessRedeemNintendoEShopInventoryItems;
     FDelegateOnSuccessRedeemPlayStationStoreInventoryItems OnSuccessRedeemPlayStationStoreInventoryItems;
     FDelegateOnSuccessRedeemSteamInventoryItems OnSuccessRedeemSteamInventoryItems;
+    FDelegateOnSuccessRedeemXsollaInventoryItems OnSuccessRedeemXsollaInventoryItems;
     FDelegateOnSuccessSubtractInventoryItems OnSuccessSubtractInventoryItems;
     FDelegateOnSuccessTransferInventoryItems OnSuccessTransferInventoryItems;
     FDelegateOnSuccessUpdateInventoryItems OnSuccessUpdateInventoryItems;

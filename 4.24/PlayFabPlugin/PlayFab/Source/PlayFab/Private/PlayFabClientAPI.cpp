@@ -8688,7 +8688,7 @@ void UPlayFabClientAPI::HelperGetPaymentToken(FPlayFabBaseModel response, UObjec
     this->RemoveFromRoot();
 }
 
-/** _NOTE: This is a Legacy Economy API, and is in bugfix-only mode. All new Economy features are being developed only for version 2._ Retrieves a purchase along with its current PlayFab status. Returns inventory items from the purchase that are still active. */
+/** _NOTE: This is a Legacy Economy API, and is in bugfix-only mode. All new Economy features are being developed only for version 2._ Retrieves a purchase along with its current PlayFab status. Returns inventory items from the purchase that are still active. The order must belong to the authenticated title. */
 UPlayFabClientAPI* UPlayFabClientAPI::GetPurchase(FClientGetPurchaseRequest request,
     FDelegateOnSuccessGetPurchase onSuccess,
     FDelegateOnFailurePlayFabError onFailure,

@@ -91,7 +91,7 @@ public:
     // callbacks
     DECLARE_DYNAMIC_DELEGATE_TwoParams(FDelegateOnSuccessBanUsers, FServerBanUsersResult, result, UObject*, customData);
 
-    /** Bans users by PlayFab ID with optional IP address for the provided game. */
+    /** Bans users by PlayFab ID for the provided game. */
     UFUNCTION(BlueprintCallable, Category = "PlayFab | Server | Account Management ", meta = (BlueprintInternalUseOnly = "true"))
         static UPlayFabServerAPI* BanUsers(FServerBanUsersRequest request,
             FDelegateOnSuccessBanUsers onSuccess,
@@ -937,6 +937,19 @@ public:
     // Implements FOnPlayFabServerRequestCompleted
     UFUNCTION(BlueprintCallable, Category = "PlayFab | Server | Authentication ", meta = (BlueprintInternalUseOnly = "true"))
         void HelperLoginWithIOSDeviceID(FPlayFabBaseModel response, UObject* customData, bool successful);
+
+    // callbacks
+    DECLARE_DYNAMIC_DELEGATE_TwoParams(FDelegateOnSuccessLoginWithNintendoServiceAccount, FServerServerLoginResult, result, UObject*, customData);
+
+    /** Signs in the user with a Nintendo service account token from a trusted server, returning a session identifier. */
+    UFUNCTION(BlueprintCallable, Category = "PlayFab | Server | Authentication ", meta = (BlueprintInternalUseOnly = "true"))
+        static UPlayFabServerAPI* LoginWithNintendoServiceAccount(FServerLoginWithNintendoServiceAccountRequest request,
+            FDelegateOnSuccessLoginWithNintendoServiceAccount onSuccess,
+            FDelegateOnFailurePlayFabError onFailure, UObject* customData);
+
+    // Implements FOnPlayFabServerRequestCompleted
+    UFUNCTION(BlueprintCallable, Category = "PlayFab | Server | Authentication ", meta = (BlueprintInternalUseOnly = "true"))
+        void HelperLoginWithNintendoServiceAccount(FPlayFabBaseModel response, UObject* customData, bool successful);
 
     // callbacks
     DECLARE_DYNAMIC_DELEGATE_TwoParams(FDelegateOnSuccessLoginWithPSN, FServerServerLoginResult, result, UObject*, customData);
@@ -2518,6 +2531,7 @@ public:
     FDelegateOnSuccessLoginWithBattleNet OnSuccessLoginWithBattleNet;
     FDelegateOnSuccessLoginWithCustomID OnSuccessLoginWithCustomID;
     FDelegateOnSuccessLoginWithIOSDeviceID OnSuccessLoginWithIOSDeviceID;
+    FDelegateOnSuccessLoginWithNintendoServiceAccount OnSuccessLoginWithNintendoServiceAccount;
     FDelegateOnSuccessLoginWithPSN OnSuccessLoginWithPSN;
     FDelegateOnSuccessLoginWithServerCustomId OnSuccessLoginWithServerCustomId;
     FDelegateOnSuccessLoginWithSteamId OnSuccessLoginWithSteamId;

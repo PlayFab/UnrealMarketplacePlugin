@@ -7514,6 +7514,138 @@ bool PlayFab::EconomyModels::FGetTransactionHistoryResponse::readFromValue(const
     return HasSucceeded;
 }
 
+PlayFab::EconomyModels::FGetXsollaPaymentTokenRequest::~FGetXsollaPaymentTokenRequest()
+{
+    //if (Entity != nullptr) delete Entity;
+
+}
+
+void PlayFab::EconomyModels::FGetXsollaPaymentTokenRequest::writeJSON(JsonWriter& writer) const
+{
+    writer->WriteObjectStart();
+
+    if (Amount.notNull())
+    {
+        writer->WriteIdentifierPrefix(TEXT("Amount"));
+        writer->WriteValue(Amount);
+    }
+
+    if (CustomTags.Num() != 0)
+    {
+        writer->WriteObjectStart(TEXT("CustomTags"));
+        for (TMap<FString, FString>::TConstIterator It(CustomTags); It; ++It)
+        {
+            writer->WriteIdentifierPrefix((*It).Key);
+            writer->WriteValue((*It).Value);
+        }
+        writer->WriteObjectEnd();
+    }
+
+    if (Entity.IsValid())
+    {
+        writer->WriteIdentifierPrefix(TEXT("Entity"));
+        Entity->writeJSON(writer);
+    }
+
+    writer->WriteIdentifierPrefix(TEXT("Item"));
+    Item.writeJSON(writer);
+
+    if (ReturnUrl.IsEmpty() == false)
+    {
+        writer->WriteIdentifierPrefix(TEXT("ReturnUrl"));
+        writer->WriteValue(ReturnUrl);
+    }
+
+    writer->WriteObjectEnd();
+}
+
+bool PlayFab::EconomyModels::FGetXsollaPaymentTokenRequest::readFromValue(const TSharedPtr<FJsonObject>& obj)
+{
+    bool HasSucceeded = true;
+
+    const TSharedPtr<FJsonValue> AmountValue = obj->TryGetField(TEXT("Amount"));
+    if (AmountValue.IsValid() && !AmountValue->IsNull())
+    {
+        int32 TmpValue;
+        if (AmountValue->TryGetNumber(TmpValue)) { Amount = TmpValue; }
+    }
+
+    const TSharedPtr<FJsonObject>* CustomTagsObject;
+    if (obj->TryGetObjectField(TEXT("CustomTags"), CustomTagsObject))
+    {
+        for (TMap<FString, TSharedPtr<FJsonValue>>::TConstIterator It((*CustomTagsObject)->Values); It; ++It)
+        {
+            CustomTags.Add(It.Key(), It.Value()->AsString());
+        }
+    }
+
+    const TSharedPtr<FJsonValue> EntityValue = obj->TryGetField(TEXT("Entity"));
+    if (EntityValue.IsValid() && !EntityValue->IsNull())
+    {
+        Entity = MakeShareable(new FEntityKey(EntityValue->AsObject()));
+    }
+
+    const TSharedPtr<FJsonValue> ItemValue = obj->TryGetField(TEXT("Item"));
+    if (ItemValue.IsValid() && !ItemValue->IsNull())
+    {
+        Item = FInventoryItemReference(ItemValue->AsObject());
+    }
+
+    const TSharedPtr<FJsonValue> ReturnUrlValue = obj->TryGetField(TEXT("ReturnUrl"));
+    if (ReturnUrlValue.IsValid() && !ReturnUrlValue->IsNull())
+    {
+        FString TmpValue;
+        if (ReturnUrlValue->TryGetString(TmpValue)) { ReturnUrl = TmpValue; }
+    }
+
+    return HasSucceeded;
+}
+
+PlayFab::EconomyModels::FGetXsollaPaymentTokenResponse::~FGetXsollaPaymentTokenResponse()
+{
+
+}
+
+void PlayFab::EconomyModels::FGetXsollaPaymentTokenResponse::writeJSON(JsonWriter& writer) const
+{
+    writer->WriteObjectStart();
+
+    if (OrderId.IsEmpty() == false)
+    {
+        writer->WriteIdentifierPrefix(TEXT("OrderId"));
+        writer->WriteValue(OrderId);
+    }
+
+    if (ProviderToken.IsEmpty() == false)
+    {
+        writer->WriteIdentifierPrefix(TEXT("ProviderToken"));
+        writer->WriteValue(ProviderToken);
+    }
+
+    writer->WriteObjectEnd();
+}
+
+bool PlayFab::EconomyModels::FGetXsollaPaymentTokenResponse::readFromValue(const TSharedPtr<FJsonObject>& obj)
+{
+    bool HasSucceeded = true;
+
+    const TSharedPtr<FJsonValue> OrderIdValue = obj->TryGetField(TEXT("OrderId"));
+    if (OrderIdValue.IsValid() && !OrderIdValue->IsNull())
+    {
+        FString TmpValue;
+        if (OrderIdValue->TryGetString(TmpValue)) { OrderId = TmpValue; }
+    }
+
+    const TSharedPtr<FJsonValue> ProviderTokenValue = obj->TryGetField(TEXT("ProviderToken"));
+    if (ProviderTokenValue.IsValid() && !ProviderTokenValue->IsNull())
+    {
+        FString TmpValue;
+        if (ProviderTokenValue->TryGetString(TmpValue)) { ProviderToken = TmpValue; }
+    }
+
+    return HasSucceeded;
+}
+
 PlayFab::EconomyModels::FGooglePlayProductPurchase::~FGooglePlayProductPurchase()
 {
 
@@ -9101,6 +9233,169 @@ void PlayFab::EconomyModels::FRedeemSteamInventoryItemsResponse::writeJSON(JsonW
 }
 
 bool PlayFab::EconomyModels::FRedeemSteamInventoryItemsResponse::readFromValue(const TSharedPtr<FJsonObject>& obj)
+{
+    bool HasSucceeded = true;
+
+    const TArray<TSharedPtr<FJsonValue>>&FailedArray = FPlayFabJsonHelpers::ReadArray(obj, TEXT("Failed"));
+    for (int32 Idx = 0; Idx < FailedArray.Num(); Idx++)
+    {
+        TSharedPtr<FJsonValue> CurrentItem = FailedArray[Idx];
+        Failed.Add(FRedemptionFailure(CurrentItem->AsObject()));
+    }
+
+
+    const TArray<TSharedPtr<FJsonValue>>&SucceededArray = FPlayFabJsonHelpers::ReadArray(obj, TEXT("Succeeded"));
+    for (int32 Idx = 0; Idx < SucceededArray.Num(); Idx++)
+    {
+        TSharedPtr<FJsonValue> CurrentItem = SucceededArray[Idx];
+        Succeeded.Add(FRedemptionSuccess(CurrentItem->AsObject()));
+    }
+
+
+    obj->TryGetStringArrayField(TEXT("TransactionIds"), TransactionIds);
+
+    return HasSucceeded;
+}
+
+PlayFab::EconomyModels::FRedeemXsollaInventoryItemsRequest::~FRedeemXsollaInventoryItemsRequest()
+{
+    //if (Entity != nullptr) delete Entity;
+
+}
+
+void PlayFab::EconomyModels::FRedeemXsollaInventoryItemsRequest::writeJSON(JsonWriter& writer) const
+{
+    writer->WriteObjectStart();
+
+    if (CollectionId.IsEmpty() == false)
+    {
+        writer->WriteIdentifierPrefix(TEXT("CollectionId"));
+        writer->WriteValue(CollectionId);
+    }
+
+    if (CustomTags.Num() != 0)
+    {
+        writer->WriteObjectStart(TEXT("CustomTags"));
+        for (TMap<FString, FString>::TConstIterator It(CustomTags); It; ++It)
+        {
+            writer->WriteIdentifierPrefix((*It).Key);
+            writer->WriteValue((*It).Value);
+        }
+        writer->WriteObjectEnd();
+    }
+
+    if (Entity.IsValid())
+    {
+        writer->WriteIdentifierPrefix(TEXT("Entity"));
+        Entity->writeJSON(writer);
+    }
+
+    if (!OrderId.IsEmpty() == false)
+    {
+        UE_LOG(LogTemp, Error, TEXT("This field is required: RedeemXsollaInventoryItemsRequest::OrderId, PlayFab calls may not work if it remains empty."));
+    }
+    else
+    {
+        writer->WriteIdentifierPrefix(TEXT("OrderId"));
+        writer->WriteValue(OrderId);
+    }
+
+    if (!XsollaToken.IsEmpty() == false)
+    {
+        UE_LOG(LogTemp, Error, TEXT("This field is required: RedeemXsollaInventoryItemsRequest::XsollaToken, PlayFab calls may not work if it remains empty."));
+    }
+    else
+    {
+        writer->WriteIdentifierPrefix(TEXT("XsollaToken"));
+        writer->WriteValue(XsollaToken);
+    }
+
+    writer->WriteObjectEnd();
+}
+
+bool PlayFab::EconomyModels::FRedeemXsollaInventoryItemsRequest::readFromValue(const TSharedPtr<FJsonObject>& obj)
+{
+    bool HasSucceeded = true;
+
+    const TSharedPtr<FJsonValue> CollectionIdValue = obj->TryGetField(TEXT("CollectionId"));
+    if (CollectionIdValue.IsValid() && !CollectionIdValue->IsNull())
+    {
+        FString TmpValue;
+        if (CollectionIdValue->TryGetString(TmpValue)) { CollectionId = TmpValue; }
+    }
+
+    const TSharedPtr<FJsonObject>* CustomTagsObject;
+    if (obj->TryGetObjectField(TEXT("CustomTags"), CustomTagsObject))
+    {
+        for (TMap<FString, TSharedPtr<FJsonValue>>::TConstIterator It((*CustomTagsObject)->Values); It; ++It)
+        {
+            CustomTags.Add(It.Key(), It.Value()->AsString());
+        }
+    }
+
+    const TSharedPtr<FJsonValue> EntityValue = obj->TryGetField(TEXT("Entity"));
+    if (EntityValue.IsValid() && !EntityValue->IsNull())
+    {
+        Entity = MakeShareable(new FEntityKey(EntityValue->AsObject()));
+    }
+
+    const TSharedPtr<FJsonValue> OrderIdValue = obj->TryGetField(TEXT("OrderId"));
+    if (OrderIdValue.IsValid() && !OrderIdValue->IsNull())
+    {
+        FString TmpValue;
+        if (OrderIdValue->TryGetString(TmpValue)) { OrderId = TmpValue; }
+    }
+
+    const TSharedPtr<FJsonValue> XsollaTokenValue = obj->TryGetField(TEXT("XsollaToken"));
+    if (XsollaTokenValue.IsValid() && !XsollaTokenValue->IsNull())
+    {
+        FString TmpValue;
+        if (XsollaTokenValue->TryGetString(TmpValue)) { XsollaToken = TmpValue; }
+    }
+
+    return HasSucceeded;
+}
+
+PlayFab::EconomyModels::FRedeemXsollaInventoryItemsResponse::~FRedeemXsollaInventoryItemsResponse()
+{
+
+}
+
+void PlayFab::EconomyModels::FRedeemXsollaInventoryItemsResponse::writeJSON(JsonWriter& writer) const
+{
+    writer->WriteObjectStart();
+
+    if (Failed.Num() != 0)
+    {
+        writer->WriteArrayStart(TEXT("Failed"));
+        for (const FRedemptionFailure& item : Failed)
+            item.writeJSON(writer);
+        writer->WriteArrayEnd();
+    }
+
+
+    if (Succeeded.Num() != 0)
+    {
+        writer->WriteArrayStart(TEXT("Succeeded"));
+        for (const FRedemptionSuccess& item : Succeeded)
+            item.writeJSON(writer);
+        writer->WriteArrayEnd();
+    }
+
+
+    if (TransactionIds.Num() != 0)
+    {
+        writer->WriteArrayStart(TEXT("TransactionIds"));
+        for (const FString& item : TransactionIds)
+            writer->WriteValue(item);
+        writer->WriteArrayEnd();
+    }
+
+
+    writer->WriteObjectEnd();
+}
+
+bool PlayFab::EconomyModels::FRedeemXsollaInventoryItemsResponse::readFromValue(const TSharedPtr<FJsonObject>& obj)
 {
     bool HasSucceeded = true;
 

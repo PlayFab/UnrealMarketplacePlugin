@@ -1844,7 +1844,7 @@ void UPlayFabEconomyAPI::HelperExecuteInventoryOperations(FPlayFabBaseModel resp
     this->RemoveFromRoot();
 }
 
-/** Transfer a list of inventory items. A maximum list of 50 operations can be performed by a single request. When the response code is 202, one or more operations did not complete within the timeframe of the request. You can identify the pending operations by looking for OperationStatus = 'InProgress'. You can check on the operation status at anytime within 1 day of the request by passing the TransactionToken to the GetInventoryOperationStatus API. */
+/** Transfer a list of inventory items. A maximum list of 50 operations can be performed by a single request. When the response code is 202, one or more operations did not complete within the timeframe of the request. You can identify the pending operations by looking for OperationStatus = 'InProgress'. You can check on the operation status at anytime within 1 day of the request by passing the OperationToken to the GetInventoryOperationStatus API. */
 UPlayFabEconomyAPI* UPlayFabEconomyAPI::ExecuteTransferOperations(FEconomyExecuteTransferOperationsRequest request,
     FDelegateOnSuccessExecuteTransferOperations onSuccess,
     FDelegateOnFailurePlayFabError onFailure,
@@ -2039,7 +2039,7 @@ void UPlayFabEconomyAPI::HelperGetInventoryItems(FPlayFabBaseModel response, UOb
     this->RemoveFromRoot();
 }
 
-/** Get the status of an inventory operation using an OperationToken. You can check on the operation status at anytime within 1 day of the request by passing the TransactionToken to the this API. */
+/** Get the status of an inventory operation using an OperationToken. You can check on the operation status at anytime within 1 day of the request by passing the OperationToken to the this API. */
 UPlayFabEconomyAPI* UPlayFabEconomyAPI::GetInventoryOperationStatus(FEconomyGetInventoryOperationStatusRequest request,
     FDelegateOnSuccessGetInventoryOperationStatus onSuccess,
     FDelegateOnFailurePlayFabError onFailure,
@@ -2164,6 +2164,62 @@ void UPlayFabEconomyAPI::HelperGetTransactionHistory(FPlayFabBaseModel response,
     {
         FEconomyGetTransactionHistoryResponse ResultStruct = UPlayFabEconomyModelDecoder::decodeGetTransactionHistoryResponseResponse(response.responseData);
         OnSuccessGetTransactionHistory.Execute(ResultStruct, mCustomData);
+    }
+    this->RemoveFromRoot();
+}
+
+/** Get an Xsolla payment token for an item. */
+UPlayFabEconomyAPI* UPlayFabEconomyAPI::GetXsollaPaymentToken(FEconomyGetXsollaPaymentTokenRequest request,
+    FDelegateOnSuccessGetXsollaPaymentToken onSuccess,
+    FDelegateOnFailurePlayFabError onFailure,
+    UObject* customData)
+{
+    // Objects containing request data
+    UPlayFabEconomyAPI* manager = NewObject<UPlayFabEconomyAPI>();
+    if (manager->IsSafeForRootSet()) manager->AddToRoot();
+    UPlayFabJsonObject* OutRestJsonObj = NewObject<UPlayFabJsonObject>();
+    manager->mCustomData = customData;
+
+    // Assign delegates
+    manager->OnSuccessGetXsollaPaymentToken = onSuccess;
+    manager->OnFailure = onFailure;
+    manager->OnPlayFabResponse.AddDynamic(manager, &UPlayFabEconomyAPI::HelperGetXsollaPaymentToken);
+
+    // Setup the request
+    manager->SetCallAuthenticationContext(request.AuthenticationContext);
+    manager->PlayFabRequestURL = "/Inventory/GetXsollaPaymentToken";
+    manager->useEntityToken = true;
+
+
+    // Serialize all the request properties to json
+    OutRestJsonObj->SetNumberField(TEXT("Amount"), request.Amount);
+    if (request.CustomTags != nullptr) OutRestJsonObj->SetObjectField(TEXT("CustomTags"), request.CustomTags);
+    if (request.Entity != nullptr) OutRestJsonObj->SetObjectField(TEXT("Entity"), request.Entity);
+    if (request.Item != nullptr) OutRestJsonObj->SetObjectField(TEXT("Item"), request.Item);
+    if (request.ReturnUrl.IsEmpty() || request.ReturnUrl == "") {
+        OutRestJsonObj->SetFieldNull(TEXT("ReturnUrl"));
+    } else {
+        OutRestJsonObj->SetStringField(TEXT("ReturnUrl"), request.ReturnUrl);
+    }
+
+    // Add Request to manager
+    manager->SetRequestObject(OutRestJsonObj);
+
+    return manager;
+}
+
+// Implements FOnPlayFabEconomyRequestCompleted
+void UPlayFabEconomyAPI::HelperGetXsollaPaymentToken(FPlayFabBaseModel response, UObject* customData, bool successful)
+{
+    FPlayFabError error = response.responseError;
+    if (error.hasError && OnFailure.IsBound())
+    {
+        OnFailure.Execute(error, customData);
+    }
+    else if (!error.hasError && OnSuccessGetXsollaPaymentToken.IsBound())
+    {
+        FEconomyGetXsollaPaymentTokenResponse ResultStruct = UPlayFabEconomyModelDecoder::decodeGetXsollaPaymentTokenResponseResponse(response.responseData);
+        OnSuccessGetXsollaPaymentToken.Execute(ResultStruct, mCustomData);
     }
     this->RemoveFromRoot();
 }
@@ -2668,6 +2724,70 @@ void UPlayFabEconomyAPI::HelperRedeemSteamInventoryItems(FPlayFabBaseModel respo
     this->RemoveFromRoot();
 }
 
+/** Redeem items. */
+UPlayFabEconomyAPI* UPlayFabEconomyAPI::RedeemXsollaInventoryItems(FEconomyRedeemXsollaInventoryItemsRequest request,
+    FDelegateOnSuccessRedeemXsollaInventoryItems onSuccess,
+    FDelegateOnFailurePlayFabError onFailure,
+    UObject* customData)
+{
+    // Objects containing request data
+    UPlayFabEconomyAPI* manager = NewObject<UPlayFabEconomyAPI>();
+    if (manager->IsSafeForRootSet()) manager->AddToRoot();
+    UPlayFabJsonObject* OutRestJsonObj = NewObject<UPlayFabJsonObject>();
+    manager->mCustomData = customData;
+
+    // Assign delegates
+    manager->OnSuccessRedeemXsollaInventoryItems = onSuccess;
+    manager->OnFailure = onFailure;
+    manager->OnPlayFabResponse.AddDynamic(manager, &UPlayFabEconomyAPI::HelperRedeemXsollaInventoryItems);
+
+    // Setup the request
+    manager->SetCallAuthenticationContext(request.AuthenticationContext);
+    manager->PlayFabRequestURL = "/Inventory/RedeemXsollaInventoryItems";
+    manager->useEntityToken = true;
+
+
+    // Serialize all the request properties to json
+    if (request.CollectionId.IsEmpty() || request.CollectionId == "") {
+        OutRestJsonObj->SetFieldNull(TEXT("CollectionId"));
+    } else {
+        OutRestJsonObj->SetStringField(TEXT("CollectionId"), request.CollectionId);
+    }
+    if (request.CustomTags != nullptr) OutRestJsonObj->SetObjectField(TEXT("CustomTags"), request.CustomTags);
+    if (request.Entity != nullptr) OutRestJsonObj->SetObjectField(TEXT("Entity"), request.Entity);
+    if (request.OrderId.IsEmpty() || request.OrderId == "") {
+        OutRestJsonObj->SetFieldNull(TEXT("OrderId"));
+    } else {
+        OutRestJsonObj->SetStringField(TEXT("OrderId"), request.OrderId);
+    }
+    if (request.XsollaToken.IsEmpty() || request.XsollaToken == "") {
+        OutRestJsonObj->SetFieldNull(TEXT("XsollaToken"));
+    } else {
+        OutRestJsonObj->SetStringField(TEXT("XsollaToken"), request.XsollaToken);
+    }
+
+    // Add Request to manager
+    manager->SetRequestObject(OutRestJsonObj);
+
+    return manager;
+}
+
+// Implements FOnPlayFabEconomyRequestCompleted
+void UPlayFabEconomyAPI::HelperRedeemXsollaInventoryItems(FPlayFabBaseModel response, UObject* customData, bool successful)
+{
+    FPlayFabError error = response.responseError;
+    if (error.hasError && OnFailure.IsBound())
+    {
+        OnFailure.Execute(error, customData);
+    }
+    else if (!error.hasError && OnSuccessRedeemXsollaInventoryItems.IsBound())
+    {
+        FEconomyRedeemXsollaInventoryItemsResponse ResultStruct = UPlayFabEconomyModelDecoder::decodeRedeemXsollaInventoryItemsResponseResponse(response.responseData);
+        OnSuccessRedeemXsollaInventoryItems.Execute(ResultStruct, mCustomData);
+    }
+    this->RemoveFromRoot();
+}
+
 /** Subtract inventory items. */
 UPlayFabEconomyAPI* UPlayFabEconomyAPI::SubtractInventoryItems(FEconomySubtractInventoryItemsRequest request,
     FDelegateOnSuccessSubtractInventoryItems onSuccess,
@@ -2736,7 +2856,7 @@ void UPlayFabEconomyAPI::HelperSubtractInventoryItems(FPlayFabBaseModel response
     this->RemoveFromRoot();
 }
 
-/** Transfer inventory items. When transferring across collections, a 202 response indicates that the transfer did not complete within the timeframe of the request. You can identify the pending operations by looking for OperationStatus = 'InProgress'. You can check on the operation status at anytime within 1 day of the request by passing the TransactionToken to the GetInventoryOperationStatus API. More information about item transfer scenarios can be found here: https://learn.microsoft.com/en-us/gaming/playfab/features/economy-v2/inventory/?tabs=inventory-game-manager#transfer-inventory-items */
+/** Transfer inventory items. When transferring across collections, a 202 response indicates that the transfer did not complete within the timeframe of the request. You can identify the pending operations by looking for OperationStatus = 'InProgress'. You can check on the operation status at anytime within 1 day of the request by passing the OperationToken to the GetInventoryOperationStatus API. More information about item transfer scenarios can be found here: https://learn.microsoft.com/en-us/gaming/playfab/features/economy-v2/inventory/?tabs=inventory-game-manager#transfer-inventory-items */
 UPlayFabEconomyAPI* UPlayFabEconomyAPI::TransferInventoryItems(FEconomyTransferInventoryItemsRequest request,
     FDelegateOnSuccessTransferInventoryItems onSuccess,
     FDelegateOnFailurePlayFabError onFailure,

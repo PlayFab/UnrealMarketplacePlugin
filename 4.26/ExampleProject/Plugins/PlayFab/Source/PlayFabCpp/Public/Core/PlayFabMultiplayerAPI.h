@@ -153,8 +153,8 @@ namespace PlayFab
          */
         bool CreateLobby(MultiplayerModels::FCreateLobbyRequest& request, const FCreateLobbyDelegate& SuccessDelegate = FCreateLobbyDelegate(), const FPlayFabErrorDelegate& ErrorDelegate = FPlayFabErrorDelegate());
         /**
-         * Create a matchmaking ticket as a client.
-         * The client specifies the creator's attributes and optionally a list of other users to match with.
+         * Create a player-style matchmaking ticket.
+         * A player creates their own ticket, or a title creates it on behalf of Creator.Entity, an existing title player account belonging to that title. The creator participates immediately; invited players join separately before matching starts. The caller's profile read permissions apply. Titles are trusted to enforce bans for represented players; player-authenticated calls retain PlayFab ban checks.
          */
         bool CreateMatchmakingTicket(MultiplayerModels::FCreateMatchmakingTicketRequest& request, const FCreateMatchmakingTicketDelegate& SuccessDelegate = FCreateMatchmakingTicketDelegate(), const FPlayFabErrorDelegate& ErrorDelegate = FPlayFabErrorDelegate());
         /**
@@ -340,7 +340,7 @@ namespace PlayFab
         bool JoinLobbyAsServer(MultiplayerModels::FJoinLobbyAsServerRequest& request, const FJoinLobbyAsServerDelegate& SuccessDelegate = FJoinLobbyAsServerDelegate(), const FPlayFabErrorDelegate& ErrorDelegate = FPlayFabErrorDelegate());
         /**
          * Join a matchmaking ticket.
-         * Add the player to a matchmaking ticket and specify all of its matchmaking attributes. Players can join a ticket if and only if their EntityKeys are already listed in the ticket's Members list. The matchmaking service automatically starts matching the ticket against other matchmaking tickets once all players have joined the ticket. It is not possible to join a ticket once it has started matching.
+         * Add the player to a matchmaking ticket and specify all of its matchmaking attributes. Players can join a ticket if and only if their EntityKeys are already listed in the ticket's Members list. The matchmaking service automatically starts matching the ticket against other matchmaking tickets once all players have joined the ticket. It is not possible to join a ticket once it has started matching. A title may join on behalf of Member.Entity, an existing title player account belonging to that title. The caller's profile read permissions apply. Titles are trusted to enforce bans for represented players; player-authenticated calls retain PlayFab ban checks.
          */
         bool JoinMatchmakingTicket(MultiplayerModels::FJoinMatchmakingTicketRequest& request, const FJoinMatchmakingTicketDelegate& SuccessDelegate = FJoinMatchmakingTicketDelegate(), const FPlayFabErrorDelegate& ErrorDelegate = FPlayFabErrorDelegate());
         /**

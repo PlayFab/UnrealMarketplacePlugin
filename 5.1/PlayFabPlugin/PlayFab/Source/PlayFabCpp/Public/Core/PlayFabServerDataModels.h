@@ -1501,7 +1501,7 @@ namespace ServerModels
         // [optional] The time when this ban expires. Permanent bans do not have expiration date.
         Boxed<FDateTime> Expires;
 
-        // [optional] The IP address on which the ban was applied. May affect multiple players.
+        // [optional] Deprecated. The IP address stored on this legacy player ban. Use GetIPBansForTitle to read title-level IP bans.
         FString IPAddress;
 
         // [optional] Unique PlayFab assigned ID of the user on whom the operation will be performed.
@@ -1554,7 +1554,7 @@ namespace ServerModels
         // [optional] The duration in hours for the ban. Leave this blank for a permanent ban.
         Boxed<uint32> DurationInHours;
 
-        // [optional] IP address to be banned. May affect multiple players.
+        // [optional] Deprecated. IP address to associate with this player ban. Use CreateIPBan to create a title-level IP ban.
         FString IPAddress;
 
         // Unique PlayFab assigned ID of the user on whom the operation will be performed.
@@ -8551,6 +8551,40 @@ namespace ServerModels
         bool readFromValue(const TSharedPtr<FJsonObject>& obj) override;
     };
 
+    struct PLAYFABCPP_API FLoginWithNintendoServiceAccountRequest : public PlayFab::FPlayFabCppRequestCommon
+    {
+        // [optional] Automatically create a PlayFab account if one is not already linked to this Nintendo service account.
+        Boxed<bool> CreateAccount;
+
+        // [optional] The optional custom tags associated with the request (e.g. build number, external trace identifiers, etc.).
+        TMap<FString, FString> CustomTags;
+        // The JSON Web token (JWT) returned by Nintendo after login.
+        FString IdentityToken;
+
+        // [optional] Flags for player information to include in the login response.
+        TSharedPtr<FGetPlayerCombinedInfoRequestParams> InfoRequestParameters;
+
+        FLoginWithNintendoServiceAccountRequest() :
+            FPlayFabCppRequestCommon(),
+            CreateAccount(),
+            CustomTags(),
+            IdentityToken(),
+            InfoRequestParameters(nullptr)
+            {}
+
+        FLoginWithNintendoServiceAccountRequest(const FLoginWithNintendoServiceAccountRequest& src) = default;
+
+        FLoginWithNintendoServiceAccountRequest(const TSharedPtr<FJsonObject>& obj) : FLoginWithNintendoServiceAccountRequest()
+        {
+            readFromValue(obj);
+        }
+
+        ~FLoginWithNintendoServiceAccountRequest();
+
+        void writeJSON(JsonWriter& writer) const override;
+        bool readFromValue(const TSharedPtr<FJsonObject>& obj) override;
+    };
+
     struct PLAYFABCPP_API FLoginWithPSNRequest : public PlayFab::FPlayFabCppRequestCommon
     {
         // Auth code provided by the PlayStation :tm: Network OAuth provider.
@@ -10956,7 +10990,10 @@ namespace ServerModels
         // [optional] The updated expiration date for the ban. Null for no change.
         Boxed<FDateTime> Expires;
 
-        // [optional] The updated IP address for the ban. Null for no change.
+        /**
+         * [optional] Deprecated. The updated IP address for an existing player-bound IP ban. Use UpdateIPBan to update a title-level IP ban.
+         * Null for no change.
+         */
         FString IPAddress;
 
         // [optional] Whether to make this ban permanent. Set to true to make this ban permanent. This will not modify Active state.

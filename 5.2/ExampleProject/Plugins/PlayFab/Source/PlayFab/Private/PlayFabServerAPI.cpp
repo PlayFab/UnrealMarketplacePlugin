@@ -186,7 +186,7 @@ void UPlayFabServerAPI::HelperAddOrUpdateContactEmail(FPlayFabBaseModel response
     this->RemoveFromRoot();
 }
 
-/** Bans users by PlayFab ID with optional IP address for the provided game. */
+/** Bans users by PlayFab ID for the provided game. */
 UPlayFabServerAPI* UPlayFabServerAPI::BanUsers(FServerBanUsersRequest request,
     FDelegateOnSuccessBanUsers onSuccess,
     FDelegateOnFailurePlayFabError onFailure,
@@ -3765,6 +3765,62 @@ void UPlayFabServerAPI::HelperLoginWithIOSDeviceID(FPlayFabBaseModel response, U
         FServerServerLoginResult ResultStruct = UPlayFabServerModelDecoder::decodeServerLoginResultResponse(response.responseData);
         ResultStruct.Request = RequestJsonObj;
         OnSuccessLoginWithIOSDeviceID.Execute(ResultStruct, mCustomData);
+    }
+    this->RemoveFromRoot();
+}
+
+/** Signs in the user with a Nintendo service account token from a trusted server, returning a session identifier. */
+UPlayFabServerAPI* UPlayFabServerAPI::LoginWithNintendoServiceAccount(FServerLoginWithNintendoServiceAccountRequest request,
+    FDelegateOnSuccessLoginWithNintendoServiceAccount onSuccess,
+    FDelegateOnFailurePlayFabError onFailure,
+    UObject* customData)
+{
+    // Objects containing request data
+    UPlayFabServerAPI* manager = NewObject<UPlayFabServerAPI>();
+    if (manager->IsSafeForRootSet()) manager->AddToRoot();
+    UPlayFabJsonObject* OutRestJsonObj = NewObject<UPlayFabJsonObject>();
+    manager->mCustomData = customData;
+
+    // Assign delegates
+    manager->OnSuccessLoginWithNintendoServiceAccount = onSuccess;
+    manager->OnFailure = onFailure;
+    manager->OnPlayFabResponse.AddDynamic(manager, &UPlayFabServerAPI::HelperLoginWithNintendoServiceAccount);
+
+    // Setup the request
+    manager->SetCallAuthenticationContext(request.AuthenticationContext);
+    manager->PlayFabRequestURL = "/Server/LoginWithNintendoServiceAccount";
+    manager->useSecretKey = true;
+
+
+    // Serialize all the request properties to json
+    OutRestJsonObj->SetBoolField(TEXT("CreateAccount"), request.CreateAccount);
+    if (request.CustomTags != nullptr) OutRestJsonObj->SetObjectField(TEXT("CustomTags"), request.CustomTags);
+    if (request.IdentityToken.IsEmpty() || request.IdentityToken == "") {
+        OutRestJsonObj->SetFieldNull(TEXT("IdentityToken"));
+    } else {
+        OutRestJsonObj->SetStringField(TEXT("IdentityToken"), request.IdentityToken);
+    }
+    if (request.InfoRequestParameters != nullptr) OutRestJsonObj->SetObjectField(TEXT("InfoRequestParameters"), request.InfoRequestParameters);
+
+    // Add Request to manager
+    manager->SetRequestObject(OutRestJsonObj);
+
+    return manager;
+}
+
+// Implements FOnPlayFabServerRequestCompleted
+void UPlayFabServerAPI::HelperLoginWithNintendoServiceAccount(FPlayFabBaseModel response, UObject* customData, bool successful)
+{
+    FPlayFabError error = response.responseError;
+    if (error.hasError && OnFailure.IsBound())
+    {
+        OnFailure.Execute(error, customData);
+    }
+    else if (!error.hasError && OnSuccessLoginWithNintendoServiceAccount.IsBound())
+    {
+        FServerServerLoginResult ResultStruct = UPlayFabServerModelDecoder::decodeServerLoginResultResponse(response.responseData);
+        ResultStruct.Request = RequestJsonObj;
+        OnSuccessLoginWithNintendoServiceAccount.Execute(ResultStruct, mCustomData);
     }
     this->RemoveFromRoot();
 }

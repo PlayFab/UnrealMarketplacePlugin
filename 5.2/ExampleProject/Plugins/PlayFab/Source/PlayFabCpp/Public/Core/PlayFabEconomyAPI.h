@@ -43,6 +43,7 @@ namespace PlayFab
         DECLARE_DELEGATE_OneParam(FGetItemReviewSummaryDelegate, const EconomyModels::FGetItemReviewSummaryResponse&);
         DECLARE_DELEGATE_OneParam(FGetItemsDelegate, const EconomyModels::FGetItemsResponse&);
         DECLARE_DELEGATE_OneParam(FGetTransactionHistoryDelegate, const EconomyModels::FGetTransactionHistoryResponse&);
+        DECLARE_DELEGATE_OneParam(FGetXsollaPaymentTokenDelegate, const EconomyModels::FGetXsollaPaymentTokenResponse&);
         DECLARE_DELEGATE_OneParam(FPublishDraftItemDelegate, const EconomyModels::FPublishDraftItemResponse&);
         DECLARE_DELEGATE_OneParam(FPurchaseInventoryItemsDelegate, const EconomyModels::FPurchaseInventoryItemsResponse&);
         DECLARE_DELEGATE_OneParam(FRedeemAppleAppStoreInventoryItemsDelegate, const EconomyModels::FRedeemAppleAppStoreInventoryItemsResponse&);
@@ -52,6 +53,7 @@ namespace PlayFab
         DECLARE_DELEGATE_OneParam(FRedeemNintendoEShopInventoryItemsDelegate, const EconomyModels::FRedeemNintendoEShopInventoryItemsResponse&);
         DECLARE_DELEGATE_OneParam(FRedeemPlayStationStoreInventoryItemsDelegate, const EconomyModels::FRedeemPlayStationStoreInventoryItemsResponse&);
         DECLARE_DELEGATE_OneParam(FRedeemSteamInventoryItemsDelegate, const EconomyModels::FRedeemSteamInventoryItemsResponse&);
+        DECLARE_DELEGATE_OneParam(FRedeemXsollaInventoryItemsDelegate, const EconomyModels::FRedeemXsollaInventoryItemsResponse&);
         DECLARE_DELEGATE_OneParam(FReportItemDelegate, const EconomyModels::FReportItemResponse&);
         DECLARE_DELEGATE_OneParam(FReportItemReviewDelegate, const EconomyModels::FReportItemReviewResponse&);
         DECLARE_DELEGATE_OneParam(FReviewItemDelegate, const EconomyModels::FReviewItemResponse&);
@@ -117,7 +119,7 @@ namespace PlayFab
          * Transfer a list of inventory items. A maximum list of 50 operations can be performed by a single request. When the
          * response code is 202, one or more operations did not complete within the timeframe of the request. You can identify the
          * pending operations by looking for OperationStatus = 'InProgress'. You can check on the operation status at anytime
-         * within 1 day of the request by passing the TransactionToken to the GetInventoryOperationStatus API.
+         * within 1 day of the request by passing the OperationToken to the GetInventoryOperationStatus API.
          * Transfer the specified list of inventory items of an entity's container Id to another entity's container Id.
          */
         bool ExecuteTransferOperations(EconomyModels::FExecuteTransferOperationsRequest& request, const FExecuteTransferOperationsDelegate& SuccessDelegate = FExecuteTransferOperationsDelegate(), const FPlayFabErrorDelegate& ErrorDelegate = FPlayFabErrorDelegate());
@@ -165,7 +167,7 @@ namespace PlayFab
         bool GetInventoryItems(EconomyModels::FGetInventoryItemsRequest& request, const FGetInventoryItemsDelegate& SuccessDelegate = FGetInventoryItemsDelegate(), const FPlayFabErrorDelegate& ErrorDelegate = FPlayFabErrorDelegate());
         /**
          * Get the status of an inventory operation using an OperationToken. You can check on the operation status at anytime
-         * within 1 day of the request by passing the TransactionToken to the this API.
+         * within 1 day of the request by passing the OperationToken to the this API.
          * Get the status of an Inventory Operation using an OperationToken.
          */
         bool GetInventoryOperationStatus(EconomyModels::FGetInventoryOperationStatusRequest& request, const FGetInventoryOperationStatusDelegate& SuccessDelegate = FGetInventoryOperationStatusDelegate(), const FPlayFabErrorDelegate& ErrorDelegate = FPlayFabErrorDelegate());
@@ -215,6 +217,11 @@ namespace PlayFab
          */
         bool GetTransactionHistory(EconomyModels::FGetTransactionHistoryRequest& request, const FGetTransactionHistoryDelegate& SuccessDelegate = FGetTransactionHistoryDelegate(), const FPlayFabErrorDelegate& ErrorDelegate = FPlayFabErrorDelegate());
         /**
+         * Get an Xsolla payment token for an item.
+         * Creates an Xsolla order for the item and returns the Pay Station token and order ID. After payment, pass them to RedeemXsollaInventoryItems.
+         */
+        bool GetXsollaPaymentToken(EconomyModels::FGetXsollaPaymentTokenRequest& request, const FGetXsollaPaymentTokenDelegate& SuccessDelegate = FGetXsollaPaymentTokenDelegate(), const FPlayFabErrorDelegate& ErrorDelegate = FPlayFabErrorDelegate());
+        /**
          * Initiates a publish of an item from the working catalog to the public catalog. You can use the GetItemPublishStatus API
          * to track the state of the item publish.
          * The call kicks off a workflow to publish the item to the public catalog. The Publish Status API should be used to monitor the publish job.
@@ -261,6 +268,11 @@ namespace PlayFab
          * Redeem inventory items from Steam.
          */
         bool RedeemSteamInventoryItems(EconomyModels::FRedeemSteamInventoryItemsRequest& request, const FRedeemSteamInventoryItemsDelegate& SuccessDelegate = FRedeemSteamInventoryItemsDelegate(), const FPlayFabErrorDelegate& ErrorDelegate = FPlayFabErrorDelegate());
+        /**
+         * Redeem items.
+         * Redeem items purchased through Xsolla Pay Station. Pass the OrderId and ProviderToken returned by GetXsollaPaymentToken as OrderId and XsollaToken.
+         */
+        bool RedeemXsollaInventoryItems(EconomyModels::FRedeemXsollaInventoryItemsRequest& request, const FRedeemXsollaInventoryItemsDelegate& SuccessDelegate = FRedeemXsollaInventoryItemsDelegate(), const FPlayFabErrorDelegate& ErrorDelegate = FPlayFabErrorDelegate());
         // Submit a report for an item, indicating in what way the item is inappropriate.
         bool ReportItem(EconomyModels::FReportItemRequest& request, const FReportItemDelegate& SuccessDelegate = FReportItemDelegate(), const FPlayFabErrorDelegate& ErrorDelegate = FPlayFabErrorDelegate());
         /**
@@ -301,9 +313,8 @@ namespace PlayFab
         /**
          * Transfer inventory items. When transferring across collections, a 202 response indicates that the transfer did not
          * complete within the timeframe of the request. You can identify the pending operations by looking for OperationStatus =
-         * 'InProgress'. You can check on the operation status at anytime within 1 day of the request by passing the
-         * TransactionToken to the GetInventoryOperationStatus API. More information about item transfer scenarios can be found
-         * here:
+         * 'InProgress'. You can check on the operation status at anytime within 1 day of the request by passing the OperationToken
+         * to the GetInventoryOperationStatus API. More information about item transfer scenarios can be found here:
          * https://learn.microsoft.com/en-us/gaming/playfab/features/economy-v2/inventory/?tabs=inventory-game-manager#transfer-inventory-items
          * Transfer the specified inventory items of an entity's container Id to another entity's container Id.
          */
@@ -349,6 +360,7 @@ namespace PlayFab
         void OnGetItemReviewSummaryResult(FHttpRequestPtr HttpRequest, FHttpResponsePtr HttpResponse, bool bSucceeded, FGetItemReviewSummaryDelegate SuccessDelegate, FPlayFabErrorDelegate ErrorDelegate);
         void OnGetItemsResult(FHttpRequestPtr HttpRequest, FHttpResponsePtr HttpResponse, bool bSucceeded, FGetItemsDelegate SuccessDelegate, FPlayFabErrorDelegate ErrorDelegate);
         void OnGetTransactionHistoryResult(FHttpRequestPtr HttpRequest, FHttpResponsePtr HttpResponse, bool bSucceeded, FGetTransactionHistoryDelegate SuccessDelegate, FPlayFabErrorDelegate ErrorDelegate);
+        void OnGetXsollaPaymentTokenResult(FHttpRequestPtr HttpRequest, FHttpResponsePtr HttpResponse, bool bSucceeded, FGetXsollaPaymentTokenDelegate SuccessDelegate, FPlayFabErrorDelegate ErrorDelegate);
         void OnPublishDraftItemResult(FHttpRequestPtr HttpRequest, FHttpResponsePtr HttpResponse, bool bSucceeded, FPublishDraftItemDelegate SuccessDelegate, FPlayFabErrorDelegate ErrorDelegate);
         void OnPurchaseInventoryItemsResult(FHttpRequestPtr HttpRequest, FHttpResponsePtr HttpResponse, bool bSucceeded, FPurchaseInventoryItemsDelegate SuccessDelegate, FPlayFabErrorDelegate ErrorDelegate);
         void OnRedeemAppleAppStoreInventoryItemsResult(FHttpRequestPtr HttpRequest, FHttpResponsePtr HttpResponse, bool bSucceeded, FRedeemAppleAppStoreInventoryItemsDelegate SuccessDelegate, FPlayFabErrorDelegate ErrorDelegate);
@@ -358,6 +370,7 @@ namespace PlayFab
         void OnRedeemNintendoEShopInventoryItemsResult(FHttpRequestPtr HttpRequest, FHttpResponsePtr HttpResponse, bool bSucceeded, FRedeemNintendoEShopInventoryItemsDelegate SuccessDelegate, FPlayFabErrorDelegate ErrorDelegate);
         void OnRedeemPlayStationStoreInventoryItemsResult(FHttpRequestPtr HttpRequest, FHttpResponsePtr HttpResponse, bool bSucceeded, FRedeemPlayStationStoreInventoryItemsDelegate SuccessDelegate, FPlayFabErrorDelegate ErrorDelegate);
         void OnRedeemSteamInventoryItemsResult(FHttpRequestPtr HttpRequest, FHttpResponsePtr HttpResponse, bool bSucceeded, FRedeemSteamInventoryItemsDelegate SuccessDelegate, FPlayFabErrorDelegate ErrorDelegate);
+        void OnRedeemXsollaInventoryItemsResult(FHttpRequestPtr HttpRequest, FHttpResponsePtr HttpResponse, bool bSucceeded, FRedeemXsollaInventoryItemsDelegate SuccessDelegate, FPlayFabErrorDelegate ErrorDelegate);
         void OnReportItemResult(FHttpRequestPtr HttpRequest, FHttpResponsePtr HttpResponse, bool bSucceeded, FReportItemDelegate SuccessDelegate, FPlayFabErrorDelegate ErrorDelegate);
         void OnReportItemReviewResult(FHttpRequestPtr HttpRequest, FHttpResponsePtr HttpResponse, bool bSucceeded, FReportItemReviewDelegate SuccessDelegate, FPlayFabErrorDelegate ErrorDelegate);
         void OnReviewItemResult(FHttpRequestPtr HttpRequest, FHttpResponsePtr HttpResponse, bool bSucceeded, FReviewItemDelegate SuccessDelegate, FPlayFabErrorDelegate ErrorDelegate);

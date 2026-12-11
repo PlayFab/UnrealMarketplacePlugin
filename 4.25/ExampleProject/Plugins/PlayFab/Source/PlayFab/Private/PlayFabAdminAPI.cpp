@@ -75,7 +75,7 @@ FString UPlayFabAdminAPI::PercentEncode(const FString& Text)
 ///////////////////////////////////////////////////////
 // Account Management
 //////////////////////////////////////////////////////
-/** Bans users by PlayFab ID with optional IP address for the provided game. */
+/** Bans users by PlayFab ID for the provided game. */
 UPlayFabAdminAPI* UPlayFabAdminAPI::BanUsers(FAdminBanUsersRequest request,
     FDelegateOnSuccessBanUsers onSuccess,
     FDelegateOnFailurePlayFabError onFailure,
@@ -4916,7 +4916,7 @@ void UPlayFabAdminAPI::HelperCreateCloudScriptTask(FPlayFabBaseModel response, U
     this->RemoveFromRoot();
 }
 
-/** Create a Insights Scheduled Scaling task, which can scale Insights Performance Units on a schedule */
+/** This API is retired and no longer creates Insights Scheduled Scaling tasks. */
 UPlayFabAdminAPI* UPlayFabAdminAPI::CreateInsightsScheduledScalingTask(FAdminCreateInsightsScheduledScalingTaskRequest request,
     FDelegateOnSuccessCreateInsightsScheduledScalingTask onSuccess,
     FDelegateOnFailurePlayFabError onFailure,

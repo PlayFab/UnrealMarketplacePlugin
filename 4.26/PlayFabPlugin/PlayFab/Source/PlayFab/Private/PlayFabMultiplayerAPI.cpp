@@ -1279,7 +1279,7 @@ void UPlayFabMultiplayerAPI::HelperCancelServerBackfillTicket(FPlayFabBaseModel 
     this->RemoveFromRoot();
 }
 
-/** Create a matchmaking ticket as a client. */
+/** Create a player-style matchmaking ticket. */
 UPlayFabMultiplayerAPI* UPlayFabMultiplayerAPI::CreateMatchmakingTicket(FMultiplayerCreateMatchmakingTicketRequest request,
     FDelegateOnSuccessCreateMatchmakingTicket onSuccess,
     FDelegateOnFailurePlayFabError onFailure,

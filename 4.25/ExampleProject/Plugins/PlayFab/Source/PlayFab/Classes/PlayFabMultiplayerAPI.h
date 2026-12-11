@@ -329,7 +329,7 @@ public:
     // callbacks
     DECLARE_DYNAMIC_DELEGATE_TwoParams(FDelegateOnSuccessCreateMatchmakingTicket, FMultiplayerCreateMatchmakingTicketResult, result, UObject*, customData);
 
-    /** Create a matchmaking ticket as a client. */
+    /** Create a player-style matchmaking ticket. */
     UFUNCTION(BlueprintCallable, Category = "PlayFab | Multiplayer | Matchmaking ", meta = (BlueprintInternalUseOnly = "true"))
         static UPlayFabMultiplayerAPI* CreateMatchmakingTicket(FMultiplayerCreateMatchmakingTicketRequest request,
             FDelegateOnSuccessCreateMatchmakingTicket onSuccess,

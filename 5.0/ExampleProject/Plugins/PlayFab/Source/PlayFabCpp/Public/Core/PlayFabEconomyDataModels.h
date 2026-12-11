@@ -2119,7 +2119,10 @@ namespace EconomyModels
          */
         FJsonKeeper DisplayProperties;
 
-        // [optional] Only used for subscriptions. The date of when the item will expire in UTC.
+        /**
+         * [optional] Only used for subscriptions. The effective expiration in UTC used for entitlement access. May include marketplace grace
+         * time.
+         */
         Boxed<FDateTime> ExpirationDate;
 
         // [optional] The id of the item. This should correspond to the item id in the catalog.
@@ -3754,6 +3757,74 @@ namespace EconomyModels
         bool readFromValue(const TSharedPtr<FJsonObject>& obj) override;
     };
 
+    struct PLAYFABCPP_API FGetXsollaPaymentTokenRequest : public PlayFab::FPlayFabCppRequestCommon
+    {
+        // [optional] The quantity of the item to purchase. (Default=1)
+        Boxed<int32> Amount;
+
+        // [optional] The optional custom tags associated with the request (e.g. build number, external trace identifiers, etc.).
+        TMap<FString, FString> CustomTags;
+        // [optional] The entity to perform this action on.
+        TSharedPtr<FEntityKey> Entity;
+
+        /**
+         * The item to purchase, identified by its AlternateId. The Type is the marketplace alternate id type and the Value is the
+         * Xsolla SKU.
+         */
+        FInventoryItemReference Item;
+
+        // [optional] The absolute http or https URL Xsolla redirects the player to after payment.
+        FString ReturnUrl;
+
+        FGetXsollaPaymentTokenRequest() :
+            FPlayFabCppRequestCommon(),
+            Amount(),
+            CustomTags(),
+            Entity(nullptr),
+            Item(),
+            ReturnUrl()
+            {}
+
+        FGetXsollaPaymentTokenRequest(const FGetXsollaPaymentTokenRequest& src) = default;
+
+        FGetXsollaPaymentTokenRequest(const TSharedPtr<FJsonObject>& obj) : FGetXsollaPaymentTokenRequest()
+        {
+            readFromValue(obj);
+        }
+
+        ~FGetXsollaPaymentTokenRequest();
+
+        void writeJSON(JsonWriter& writer) const override;
+        bool readFromValue(const TSharedPtr<FJsonObject>& obj) override;
+    };
+
+    struct PLAYFABCPP_API FGetXsollaPaymentTokenResponse : public PlayFab::FPlayFabCppResultCommon
+    {
+        // [optional] The Xsolla order ID. Pass it to RedeemXsollaInventoryItems after payment.
+        FString OrderId;
+
+        // [optional] The Xsolla payment token used to open the Xsolla Pay Station. Pass it to RedeemXsollaInventoryItems after payment.
+        FString ProviderToken;
+
+        FGetXsollaPaymentTokenResponse() :
+            FPlayFabCppResultCommon(),
+            OrderId(),
+            ProviderToken()
+            {}
+
+        FGetXsollaPaymentTokenResponse(const FGetXsollaPaymentTokenResponse& src) = default;
+
+        FGetXsollaPaymentTokenResponse(const TSharedPtr<FJsonObject>& obj) : FGetXsollaPaymentTokenResponse()
+        {
+            readFromValue(obj);
+        }
+
+        ~FGetXsollaPaymentTokenResponse();
+
+        void writeJSON(JsonWriter& writer) const override;
+        bool readFromValue(const TSharedPtr<FJsonObject>& obj) override;
+    };
+
     struct PLAYFABCPP_API FGooglePlayProductPurchase : public PlayFab::FPlayFabCppBaseModel
     {
         // [optional] The Product ID (SKU) of the InApp product purchased from the Google Play store.
@@ -4508,6 +4579,72 @@ namespace EconomyModels
         }
 
         ~FRedeemSteamInventoryItemsResponse();
+
+        void writeJSON(JsonWriter& writer) const override;
+        bool readFromValue(const TSharedPtr<FJsonObject>& obj) override;
+    };
+
+    struct PLAYFABCPP_API FRedeemXsollaInventoryItemsRequest : public PlayFab::FPlayFabCppRequestCommon
+    {
+        // [optional] The id of the entity's collection to perform this action on. (Default="default")
+        FString CollectionId;
+
+        // [optional] The optional custom tags associated with the request (e.g. build number, external trace identifiers, etc.).
+        TMap<FString, FString> CustomTags;
+        // [optional] The entity to perform this action on.
+        TSharedPtr<FEntityKey> Entity;
+
+        // The Xsolla order ID returned by GetXsollaPaymentToken.
+        FString OrderId;
+
+        // The Xsolla payment token returned by GetXsollaPaymentToken.
+        FString XsollaToken;
+
+        FRedeemXsollaInventoryItemsRequest() :
+            FPlayFabCppRequestCommon(),
+            CollectionId(),
+            CustomTags(),
+            Entity(nullptr),
+            OrderId(),
+            XsollaToken()
+            {}
+
+        FRedeemXsollaInventoryItemsRequest(const FRedeemXsollaInventoryItemsRequest& src) = default;
+
+        FRedeemXsollaInventoryItemsRequest(const TSharedPtr<FJsonObject>& obj) : FRedeemXsollaInventoryItemsRequest()
+        {
+            readFromValue(obj);
+        }
+
+        ~FRedeemXsollaInventoryItemsRequest();
+
+        void writeJSON(JsonWriter& writer) const override;
+        bool readFromValue(const TSharedPtr<FJsonObject>& obj) override;
+    };
+
+    struct PLAYFABCPP_API FRedeemXsollaInventoryItemsResponse : public PlayFab::FPlayFabCppResultCommon
+    {
+        // [optional] The list of failed redemptions from the external marketplace.
+        TArray<FRedemptionFailure> Failed;
+        // [optional] The list of successful redemptions from the external marketplace.
+        TArray<FRedemptionSuccess> Succeeded;
+        // [optional] The Transaction IDs associated with the inventory modifications
+        TArray<FString> TransactionIds;
+        FRedeemXsollaInventoryItemsResponse() :
+            FPlayFabCppResultCommon(),
+            Failed(),
+            Succeeded(),
+            TransactionIds()
+            {}
+
+        FRedeemXsollaInventoryItemsResponse(const FRedeemXsollaInventoryItemsResponse& src) = default;
+
+        FRedeemXsollaInventoryItemsResponse(const TSharedPtr<FJsonObject>& obj) : FRedeemXsollaInventoryItemsResponse()
+        {
+            readFromValue(obj);
+        }
+
+        ~FRedeemXsollaInventoryItemsResponse();
 
         void writeJSON(JsonWriter& writer) const override;
         bool readFromValue(const TSharedPtr<FJsonObject>& obj) override;

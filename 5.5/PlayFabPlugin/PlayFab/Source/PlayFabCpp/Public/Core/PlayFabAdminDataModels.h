@@ -1071,7 +1071,7 @@ namespace AdminModels
         // [optional] The time when this ban expires. Permanent bans do not have expiration date.
         Boxed<FDateTime> Expires;
 
-        // [optional] The IP address on which the ban was applied. May affect multiple players.
+        // [optional] Deprecated. The IP address stored on this legacy player ban. Use GetIPBansForTitle to read title-level IP bans.
         FString IPAddress;
 
         // [optional] Unique PlayFab assigned ID of the user on whom the operation will be performed.
@@ -1151,7 +1151,7 @@ namespace AdminModels
         // [optional] The duration in hours for the ban. Leave this blank for a permanent ban.
         Boxed<uint32> DurationInHours;
 
-        // [optional] IP address to be banned. May affect multiple players.
+        // [optional] Deprecated. IP address to associate with this player ban. Use CreateIPBan to create a title-level IP ban.
         FString IPAddress;
 
         // Unique PlayFab assigned ID of the user on whom the operation will be performed.
@@ -10722,7 +10722,10 @@ namespace AdminModels
         // [optional] The updated expiration date for the ban. Null for no change.
         Boxed<FDateTime> Expires;
 
-        // [optional] The updated IP address for the ban. Null for no change.
+        /**
+         * [optional] Deprecated. The updated IP address for an existing player-bound IP ban. Use UpdateIPBan to update a title-level IP ban.
+         * Null for no change.
+         */
         FString IPAddress;
 
         // [optional] Whether to make this ban permanent. Set to true to make this ban permanent. This will not modify Active state.

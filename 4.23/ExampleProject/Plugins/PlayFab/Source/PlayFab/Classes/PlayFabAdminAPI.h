@@ -61,7 +61,7 @@ public:
     // callbacks
     DECLARE_DYNAMIC_DELEGATE_TwoParams(FDelegateOnSuccessBanUsers, FAdminBanUsersResult, result, UObject*, customData);
 
-    /** Bans users by PlayFab ID with optional IP address for the provided game. */
+    /** Bans users by PlayFab ID for the provided game. */
     UFUNCTION(BlueprintCallable, Category = "PlayFab | Admin | Account Management ", meta = (BlueprintInternalUseOnly = "true"))
         static UPlayFabAdminAPI* BanUsers(FAdminBanUsersRequest request,
             FDelegateOnSuccessBanUsers onSuccess,
@@ -1255,7 +1255,7 @@ public:
     // callbacks
     DECLARE_DYNAMIC_DELEGATE_TwoParams(FDelegateOnSuccessCreateInsightsScheduledScalingTask, FAdminCreateTaskResult, result, UObject*, customData);
 
-    /** Create a Insights Scheduled Scaling task, which can scale Insights Performance Units on a schedule */
+    /** This API is retired and no longer creates Insights Scheduled Scaling tasks. */
     UFUNCTION(BlueprintCallable, Category = "PlayFab | Admin | ScheduledTask ", meta = (BlueprintInternalUseOnly = "true"))
         static UPlayFabAdminAPI* CreateInsightsScheduledScalingTask(FAdminCreateInsightsScheduledScalingTaskRequest request,
             FDelegateOnSuccessCreateInsightsScheduledScalingTask onSuccess,
